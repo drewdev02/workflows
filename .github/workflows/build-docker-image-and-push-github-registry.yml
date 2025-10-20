@@ -1,0 +1,40 @@
+name: build-docker-image
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      repository_owner:
+        required: true
+        type: string
+      name:
+        required: true
+        type: string
+    secrets:
+      my_github_token:
+        required: true
+
+jobs:
+  build-docker-image:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_NAME: ghcr.io/${{ inputs.repository_owner }}/${{ inputs.name }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ inputs.repository_owner }}
+          password: ${{ secrets.my_github_token }}
+
+      - name: Build and push Docker image
+        run: |
+          docker build . --tag $IMAGE_NAME:$VERSION
+          docker push $IMAGE_NAME:$VERSION
+          docker tag $IMAGE_NAME:$VERSION $IMAGE_NAME:latest
+          docker push $IMAGE_NAME:latest
