@@ -1,0 +1,48 @@
+name: notify-telegram-push-image
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      actor:
+        required: true
+        type: string
+      commit_message:
+        required: true
+        type: string
+      repository:
+        required: true
+        type: string
+      sha:
+        required: true
+        type: string
+    secrets:
+      TELEGRAM_BOT_TOKEN:
+        required: true
+      Chat_ID:
+        required: true
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send telegram message
+        uses: appleboy/telegram-action@master
+        with:
+          to: ${{ secrets.Chat_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          message: |
+            🚀 New image pushed to registry !
+
+            🏷️ Version: ${{ inputs.version }}
+
+            👤 Actor: ${{ inputs.actor }}
+
+            🌐 Environment: Development
+
+            💬 Commit message: ${{ inputs.commit_message }}
+
+            📦 Repository: ${{ inputs.repository }}
+
+            🔗 See changes: https://github.com/${{ inputs.repository }}/commit/${{ inputs.sha }}
